@@ -71,7 +71,7 @@ import {
 
 const MAX_RAW_FILE_BYTES = 20 * 1024 * 1024;
 const MAX_COMPRESSED_BASE64_CHARS = 3_500_000;
-const ANALYZE_TIMEOUT_MS = 35_000;
+const ANALYZE_TIMEOUT_MS = 55_000;
 const DUPLICATE_RADIUS_METERS = 50;
 const DHASH_REUSE_THRESHOLD = 6;
 
@@ -79,6 +79,7 @@ interface AnalyzeApiResponse {
   analysis: CivicAnalysis;
   resolvedLocation: string;
   countryRegion: string;
+  modelUsed?: string;
 }
 
 interface PendingDuplicate {
@@ -363,9 +364,7 @@ export function CitizenWorkspace({
         if (!response.ok || !("analysis" in payload)) {
           const msg =
             "error" in payload && payload.error
-              ? payload.details
-                ? `${payload.error} (${payload.details})`
-                : payload.error
+              ? payload.error
               : `Triage failed (HTTP ${response.status}).`;
           throw new Error(msg);
         }
@@ -418,7 +417,7 @@ export function CitizenWorkspace({
         finalizeCandidate(candidate, false);
       } catch (err) {
         if (err instanceof DOMException && err.name === "AbortError") {
-          setErrorMessage("Request timed out (35s). Please retry.");
+          setErrorMessage("Request timed out (55s). Please retry.");
         } else {
           setErrorMessage(
             err instanceof Error ? err.message : "Failed to analyze issue."
